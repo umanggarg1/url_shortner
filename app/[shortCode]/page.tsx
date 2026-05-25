@@ -15,5 +15,14 @@ export default async function RedirectPage({params,}: { params: Promise<{ shortC
     notFound()
   }
 
+  await prisma.url.update({
+    where: {
+      id: url.id,
+    },
+    data: {
+      visits: url.visits + 1,
+    },
+  })
+
   redirect(url.originalUrl)
 }

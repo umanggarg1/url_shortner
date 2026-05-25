@@ -4,15 +4,55 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
-export default function ShortenForm() {
+interface ShortenFormProps {
+  handleRefresh: () => void;
+ }
+
+
+export default function ShortenForm({ handleRefresh }: ShortenFormProps) {
 
   const [url, setUrl] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
 
 
-  const handleSubmit = (e : React.FormEvent) => {
+  const handleSubmit = async (e : React.FormEvent) => {
     e.preventDefault();
-    console.log(url);
-    console.log('Form submitted');
+    setLoading(true);
+    // console.log(url);
+
+    try {
+      const response = await fetch('/api/shorten', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to shorten URL');
+      }
+
+      const data = await response.json();
+
+      console.log(data);
+
+      setUrl('');
+      handleRefresh();
+
+    } catch (error) {
+      console.error('Error shortening URL:', error);
+
+    } finally {
+      console.log('Request completed');
+      setLoading(false);
+    }
+
+
+
+    // console.log('Form submitted');
   };
 
   return (
@@ -27,8 +67,8 @@ export default function ShortenForm() {
           required
         />
 
-        <Button className="w-full p-2" type="submit">
-          Shorten URL
+        <Button className="w-full p-2" type="submit" disabled={loading}>
+          {loading ? 'Shortening...' : 'Shorten URL'}
         </Button>
       </div>
     </form>
